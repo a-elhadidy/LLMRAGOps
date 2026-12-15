@@ -27,8 +27,9 @@ comes from real API calls made during this session; none are synthetic.
   needs MSVC.
 - **Branch / commit:** `main` @ `ca124f4` in
   <https://github.com/a-elhadidy/LLMRAGOps>. That commit holds all the
-  code and evidence; the follow-up commit on `main` only records this
-  hash and the post-commit checks in §9. The project lives in
+  code and evidence. Later commits on `main` change only documentation
+  and repo hygiene (`WRITEUP.md`, the top-level `README.md` pointer,
+  `.gitignore`), so clone the tip of `main`. The project lives in
   `starter/`, so run all `make` targets from there.
 - **Test suite:** `make test` → `258 passed, 26 warnings in 1.24s`
 - **Verify:** `make verify` → `Automated: 4 passed, 0 failed`
@@ -69,6 +70,20 @@ template block, so all four categories are covered. Each passes
 catalog products. A query aimed at a detail unique to one of the new
 products, the polo's UPF 40+ rating, returns that product as the top
 source.
+
+**Decisions & tradeoffs.**
+- **Categories:** I followed the template's four categories, so the
+  tote and shoe are filed as `accessories`, even though the seed
+  catalog also uses `bags` and `shoes`. `category` is only metadata,
+  and nothing filters on it, so retrieval is unaffected either way.
+- **Real vs. invented products:** the paddle and ball are real models
+  with plausible specs. The other three use an invented house brand
+  ("ThirdShot"), to avoid putting fabricated specs on real products.
+- **Distinctive details:** each product carries details no other
+  product has (16 mm core, UPF 40+, toe-drag guard), so retrieval can
+  be checked unambiguously.
+- **ASCII only:** product text is plain ASCII, because the loader
+  reads files as cp1252 on Windows (see Lessons learned).
 
 - **New products added:**
 
@@ -143,6 +158,14 @@ address that the PII guard redacts without blocking. A RAGAS sweep at
 while context precision peaks at 5 (0.743). I recommend keeping
 **`top_k=5`**: it captures two-thirds of the available recall gain at
 about half the context tokens of `top_k=10`.
+
+**Decisions & tradeoffs.**
+- **Part A:** the evidence query embeds an email address on purpose, so
+  that `blocked_by` is populated without blocking the answer.
+- **Part B:** I chose `top_k=5` over 10, giving up +0.033 recall and
+  +0.016 faithfulness for better precision and about half the context
+  tokens. The writeup argues the 5→10 gains are within 30-question
+  noise (the full reasoning is under "Why this `top_k`").
 
 ### Part A — Structured-output curl
 
@@ -290,6 +313,19 @@ questions. A tier *below* `gpt-4o-mini` was not possible because the
 course proxy serves no cheaper model. Live queries landed on all three
 tiers.
 
+**Decisions & tradeoffs.**
+- **Middle tier instead of a budget tier:** the course proxy refuses or
+  has deprecated every model cheaper than `gpt-4o-mini`, so the new
+  tier sits between the existing two.
+- **`gpt-4.1-mini` for that tier:** it is the only proxy model priced
+  between them.
+- **Existing labels kept:** `simple` and `complex` stay as they are, so
+  shipped tests, cost-log consumers and `seed_cost_log.py` keep working.
+- **Ties go to the higher tier:** the prompt says "if a query fits more
+  than one tier, choose the higher one", trading some cost for answer
+  quality on ambiguous questions. That is the same safety bias as the
+  classifier's fallback to `complex` on malformed output.
+
 The starter's two-tier classifier (`prompts/classifier.j2` →
 `gpt-4o-mini` as the judge) was exercised with the three recommended
 questions plus ten more of my own. The `model` value comes from each
@@ -364,6 +400,19 @@ seconds, each as the top source for its question, with no restart. The
 three malformed files were quarantined to `data/inbox/failed/`, each
 by a different check, with an `.error.txt` naming the exact cause:
 size cap, JSON parse error, and missing required field.
+
+**Decisions & tradeoffs.**
+- **In-process watcher:** I used the watcher that runs inside
+  `make serve`, not `make watch`. A separate process would update
+  Chroma on disk, but the server's in-memory index would not see the
+  new products until a restart.
+- **One failure mode per check:** the three malformed files each hit a
+  different check (size, parse, schema), to show the order the checks
+  run in.
+- **Encoding fix deferred:** the cp1252 read bug was found here, but its
+  fix (`read_text(encoding="utf-8")`) was deliberately left for later to
+  keep the submission scope stable. The inbox files are ASCII-only as a
+  workaround.
 
 With `make serve` running (the inbox watcher runs inside the API process),
 I copied six files into `data/inbox/` at once: three valid products and
@@ -518,6 +567,17 @@ product chunking combined with per-chunk judging. I propose a
 faithfulness ≥ 0.80 regression gate, plus a tail rule, justified from
 the per-question distribution (median 1.000, p25 0.821, p10 0.500).
 
+**Decisions & tradeoffs.**
+- **Per-question scores kept:** `make eval` was run with `--output`, so
+  the threshold could be justified from the per-question distribution
+  rather than the four averages.
+- **Faithfulness as the gate:** I gated on faithfulness, which is the
+  closest to customer harm and has a well-behaved distribution, rather
+  than the lowest metric. Context precision's p10 of 0.000 is half
+  judge artifact and would raise false alarms.
+- **Two-part rule:** a mean floor plus a tail-count rule, so a
+  regression concentrated in a few questions is not averaged away.
+
 ### Aggregate metrics
 
 Run of `make eval`: the same command (`scripts/run_eval.py
@@ -653,6 +713,19 @@ staying silent on a near-miss customer question; 14 unit tests lock
 that in. The LLM-judge output guard also blocked one ungrounded
 `gpt-4o` answer during testing.
 
+**Decisions & tradeoffs.**
+- **Injection patterns, not a PII type:** I chose injection patterns,
+  because the shipped regex list had real gaps (all six test attacks
+  missed it).
+- **Precision over recall:** each pattern has a precision guard and was
+  tested against keyword-sharing near-misses. A false positive blocks a
+  paying customer, while a missed attack still meets DeBERTa as the
+  second layer.
+- **Value is speed and explainability, not new coverage:** DeBERTa
+  already blocked these attacks. The regex layer makes the block
+  deterministic, fast and explainable, so I did not claim new attack
+  coverage.
+
 - **Patterns added:** three new entries in
   `src/guardrails/input_guards.py::INJECTION_PATTERNS` (#9–#11, after the
   8 shipped patterns):
@@ -777,6 +850,18 @@ calls (classifier, judge), three embedding calls, and about 2.4 s of
 untraced input-guard time. Cache hits cut latency by 70–72 %. Tracing
 first needed a Windows fix: spans were being exported to `0.0.0.0`,
 which Windows rejects.
+
+**Decisions & tradeoffs.**
+- **Fresh questions:** I used new questions instead of `make
+  seed-traces`'s fixed list, because several of its questions would
+  have been semantic-cache hits, which produce no trace.
+- **Whole-run trace export:** `make show-traces` defaults to the last
+  10 traces, which covers about 2 requests, so the whole run was
+  exported with the script's own `--last 51`.
+- **Two latency fractions:** the bottleneck is reported both against
+  the `rag_query` span (78 %, what the tooling computes) and against
+  end-to-end latency (24 %). Reporting only the first would overstate
+  how much faster generation alone could make the service.
 
 **Run.** 12 `POST /query` requests against `make serve`: 10 distinct
 questions across all four categories and all three routing tiers, plus
@@ -1030,6 +1115,18 @@ and `make cost-report` agree on a $0.0957 total. Per tier: `gpt-4o`
 saved (72.3 %)**. Re-pricing only the answers, which are what routing
 controls, the like-for-like saving is $0.1107 (56 % of answer spend).
 
+**Decisions & tradeoffs.**
+- **Real log, no seeding:** I used the 90 real log entries instead of
+  `make seed-cost-log`. They reflect actual traffic, including the new
+  `gpt-4.1-mini` tier, which the synthetic seed cannot produce.
+- **Report quoted as-is:** `make cost-report` is quoted exactly as
+  printed, as the rubric requires, with a like-for-like re-analysis
+  added beside it.
+- **`cost_report.py` left unchanged:** I documented its two
+  accounting gaps (judge re-priced as `gpt-4o`, classifier calls never
+  logged) as recommendations rather than changing a graded tool's
+  output.
+
 ### Part A — Cost log + dashboard
 
 - Total entries: `wc -l data/cost_log.jsonl` → **90**
@@ -1187,6 +1284,22 @@ numeric order (§1–§9), each opening with a summary paragraph followed by
 its evidence. Both the test suite and the verification runner pass
 cleanly. `.env` is git-ignored, and a scan of every file that would be
 committed finds no API keys.
+
+**Decisions & tradeoffs.**
+- **Repository layout:** the repo keeps the course layout, with the
+  project in `starter/`, where `WRITEUP.md`, the `Makefile` and
+  `pyproject.toml` live. The top-level `README.md` points reviewers
+  here.
+- **`data/eval_results.json` is committed** even though `make eval`
+  could regenerate it. A rerun is LLM-judged, costs API calls and gives
+  different numbers. This file is the fixed regression baseline that
+  §5's "action on violation" diffs against.
+- **Not committed:** `data/cost_log.jsonl` (git-ignored; §8 has an
+  excerpt and summary), the `data/inbox/` runtime files (their contents
+  are in §4), and a stray `output.txt` scratch file.
+- **Dependencies unchanged:** `uv.lock` and `pyproject.toml` are
+  exactly as shipped. Only `.python-version` moved from 3.12 to 3.11
+  (see Setup snapshot).
 
 - Tail of `make test`:
 

@@ -27,3 +27,6 @@ WRITEUP-evidence/
 
 # Local Claude state
 .claude/
+
+# Local scratch output (curl responses saved during manual testing)
+output.txt

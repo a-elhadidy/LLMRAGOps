@@ -1,5 +1,10 @@
 # Production LLM FAQ Service — Capstone Starter
 
+> **Reviewer: the capstone submission is in [`starter/`](starter/).**
+> Start with [`starter/WRITEUP.md`](starter/WRITEUP.md), which covers all
+> 9 deliverables in order with their evidence. Run every `make` target from
+> inside `starter/` (`cd starter && make test`). Branch: `main`.
+
 > **Are you a student starting this project?** Read [`INSTRUCTIONS.md`](INSTRUCTIONS.md)
 > first. It walks through the graded deliverables, the workspace setup,
 > and the submission requirements. The rubric is at
