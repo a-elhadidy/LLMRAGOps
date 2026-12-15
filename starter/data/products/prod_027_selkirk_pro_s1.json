@@ -1,0 +1,16 @@
+{
+  "product_id": "prod_027_selkirk_pro_s1",
+  "name": "Selkirk Pro S1 Outdoor Pickleballs",
+  "category": "balls",
+  "brand": "Selkirk",
+  "price": 27.99,
+  "description": "The Selkirk Pro S1 is a 40-hole outdoor tournament ball engineered for a true, predictable bounce on concrete and asphalt courts. Its rotationally molded, seamless one-piece shell has no weld line, so it resists cracking and stays round longer than two-piece welded balls. The balanced hole pattern keeps flight stable in wind, and the high-visibility neon yellow color is easy to track against blue and green court surfaces.",
+  "specifications": {
+    "hole_count": 40,
+    "weight": "0.93 oz",
+    "material": "Rotationally molded seamless polymer",
+    "color": "Neon yellow",
+    "pack_size": 6
+  },
+  "care_instructions": "Store balls at room temperature and out of direct sunlight; cold weather makes any outdoor ball more brittle. Rotate balls between games to spread out wear, and retire a ball once it cracks, goes soft, or wobbles in flight."
+}

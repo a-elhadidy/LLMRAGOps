@@ -1,0 +1,19 @@
+Classify the following customer query as "simple", "moderate", or "complex". Pick the cheapest tier that can answer the query well.
+
+- **simple**: A straightforward factual lookup of one attribute of a single named product (e.g., price, weight, material, colors, sizes, care instructions). The answer can be copied almost directly from one product's data.
+
+- **moderate**: A question about a single product or a single category that needs light reasoning over the product data, but no personal recommendation or trade-off between named products. Examples: a superlative or filter within one category ("which paddle is the heaviest?", "what shoes do you have under $95?", "which bag has the most compartments?"), listing what is available in a category, or a yes/no suitability question about one product's stated specs ("does the Pro S1 work on indoor courts?", "is the Lija skort UPF rated?").
+
+- **complex**: A query requiring a comparison between two or more named products, a recommendation tailored to the customer's preferences, skill level, physical needs or play style ("forgiving for a casual player", "good for arm fatigue"), multi-step reasoning, or synthesis across multiple categories (e.g., a full outfit or kit).
+
+If a query fits more than one tier, choose the higher one.
+
+## Query
+
+{{ query }}
+
+## Response Format
+
+Respond with a JSON object only, no additional text:
+
+{"classification": "simple" or "moderate" or "complex", "reasoning": "one-sentence explanation"}

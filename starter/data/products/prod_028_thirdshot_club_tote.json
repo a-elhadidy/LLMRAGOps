@@ -1,0 +1,16 @@
+{
+  "product_id": "prod_028_thirdshot_club_tote",
+  "name": "ThirdShot Club Tote",
+  "category": "accessories",
+  "brand": "ThirdShot",
+  "price": 64.99,
+  "description": "The ThirdShot Club Tote is our house-brand open-top tote for recreational and league players who want an easy grab-and-go bag instead of a backpack. It carries up to 4 paddles in a padded center sleeve, has a zippered fleece-lined valuables pocket for phone and keys, an insulated bottle pocket that keeps drinks cold for about 4 hours, and two exterior slip pockets for balls. A magnetic snap closure keeps the top shut, and the padded shoulder straps are long enough to wear over a jacket.",
+  "specifications": {
+    "type": "tote",
+    "paddle_capacity": 4,
+    "compartments": 5,
+    "material": "600D recycled polyester canvas with water-resistant coating",
+    "dimensions": "15 x 20 x 7 in"
+  },
+  "care_instructions": "Spot clean with mild soap and a damp cloth; do not machine wash, as it can damage the water-resistant coating. Empty the insulated pocket after each use and let the bag air dry fully open before storing."
+}

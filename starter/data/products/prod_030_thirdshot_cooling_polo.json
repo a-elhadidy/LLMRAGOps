@@ -1,0 +1,18 @@
+{
+  "product_id": "prod_030_thirdshot_cooling_polo",
+  "name": "ThirdShot Cooling Court Polo",
+  "category": "apparel",
+  "brand": "ThirdShot",
+  "price": 49.99,
+  "description": "The ThirdShot Cooling Court Polo is a lightweight athletic-fit polo for hot outdoor sessions and tournament days. The knit is made from 88% recycled polyester and 12% spandex, with a mineral-infused cooling yarn that feels cool against the skin and mesh ventilation panels down the sides and back. It is rated UPF 40+ for sun protection, wicks sweat away quickly, and has a soft self-fabric collar that stays flat between points.",
+  "specifications": {
+    "garment_type": "polo",
+    "material": "88% recycled polyester, 12% spandex",
+    "fit": "athletic",
+    "size_range": "XS-XXL",
+    "color_options": ["Ice Blue", "Court Green", "White", "Charcoal"],
+    "moisture_wicking": true,
+    "upf_rating": "UPF 40+"
+  },
+  "care_instructions": "Machine wash cold with like colors and tumble dry low, or hang dry. Do not use fabric softener or bleach, as they clog the fibers and reduce moisture wicking and the cooling effect."
+}
