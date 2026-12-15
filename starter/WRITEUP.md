@@ -25,9 +25,11 @@ comes from real API calls made during this session; none are synthetic.
   `chroma-hnswlib` 0.7.6, which `chromadb` 0.6.3 depends on, publishes a
   Windows wheel only for CPython 3.11. On 3.12 it builds from source and
   needs MSVC.
-- **Branch / commit:** *see Deliverable 9.* The working copy was
-  verified before its first commit; record `git rev-parse --short HEAD`
-  here once committed.
+- **Branch / commit:** `main` @ `ca124f4` in
+  <https://github.com/a-elhadidy/LLMRAGOps>. That commit holds all the
+  code and evidence; the follow-up commit on `main` only records this
+  hash and the post-commit checks in §9. The project lives in
+  `starter/`, so run all `make` targets from there.
 - **Test suite:** `make test` → `258 passed, 26 warnings in 1.24s`
 - **Verify:** `make verify` → `Automated: 4 passed, 0 failed`
 
@@ -1250,24 +1252,34 @@ Manual: 12 items to verify in a real environment
   - cache hits returning `cached=true`: §7, requests #2 and #12
 
 - **`.env` is gitignored.** `.gitignore` lists `.env` and `.env.local`.
-  The working copy was checked before its first commit, using git's
-  own ignore engine against a scratch index (the project directory
-  itself is untouched):
+  The rubric's check, run on the committed repository after commit
+  `ca124f4`:
 
   ```text
-  $ git --git-dir=<scratch>.git --work-tree=.. ls-files --others --exclude-standard | grep -E '(^|/)\.env$'
+  $ git ls-files | grep -E '(^|/)\.env$'
   (no output)
+
+  $ git ls-files | wc -l
+  169
   ```
 
-  169 files would be committed. `.env`, `.venv/`, `data/chroma/`,
-  `data/phoenix/`, `data/cost_log.jsonl` and the `data/inbox/` runtime
-  files are all excluded. After committing, the rubric's own check
-  (`git ls-files | grep -E '(^|/)\.env$'`) gives the same empty result.
+  `.env`, `.venv/`, `data/chroma/`, `data/phoenix/`,
+  `data/cost_log.jsonl` and the `data/inbox/` runtime files are all
+  excluded. The same check had already been run before the first
+  commit, against a scratch index, with the same result.
 
 - **No API keys in committed files.** All 169 would-be-committed files
   were scanned for the literal key value from `.env` and for key-shaped
   strings (`voc-…`, `sk-…`, `sk-proj-…`, `AKIA…`). The result is
-  **0 findings**.
+  **0 findings**. Rechecked on the committed tree:
+
+  ```text
+  $ git grep -n -E 'voc-[A-Za-z0-9]{12,}|sk-(proj-)?[A-Za-z0-9]{20,}'
+  (no output)
+  ```
+
+  Separately, `git grep --cached -F` for the exact key value from
+  `.env` found no matches before the commit was made.
   - **One real problem was caught and fixed.** `.env.example`, which
     *is* tracked by design, contained the real Vocareum key on its
     `OPENAI_API_KEY=` line. It was replaced with the placeholder
